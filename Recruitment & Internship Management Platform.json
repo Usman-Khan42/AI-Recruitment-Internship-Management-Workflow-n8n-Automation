@@ -1,0 +1,587 @@
+{
+  "name": "Recruitment & Internship Management Platform",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1HaEh-WZDW_HkRoAr0BP5FgmdEmhpqjj06M4I3anssSg",
+          "mode": "list",
+          "cachedResultName": "Google sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HaEh-WZDW_HkRoAr0BP5FgmdEmhpqjj06M4I3anssSg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2101630682,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HaEh-WZDW_HkRoAr0BP5FgmdEmhpqjj06M4I3anssSg/edit#gid=2101630682"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1328,
+        -512
+      ],
+      "id": "04a674c9-2abd-4f4b-b18f-c97535d34063",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "q1cIVRQsdDyJTRiz",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        -976,
+        -272
+      ],
+      "id": "fda26ddd-b27e-45c0-b500-19d981c1037a",
+      "name": "Mistral Cloud Chat Model",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "gGVy8dC0shagK89C",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        -304
+      ],
+      "id": "5a308a16-0342-445f-a60e-31c38136fbdd",
+      "name": "Mistral Cloud Chat Model1",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "gGVy8dC0shagK89C",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -560
+      ],
+      "id": "8857df01-6676-4a8e-b43e-382491bf973a",
+      "name": "Mistral Cloud Chat Model2",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "gGVy8dC0shagK89C",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "52d20b0a-01f1-4e91-aae9-914d26c90866",
+              "leftValue": "={{ Number($json.output.match(/\\d+/)[0]) }}",
+              "rightValue": "=60",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -304,
+        -704
+      ],
+      "id": "dedd05ee-6bf5-45ea-a3d5-3977bc7efb81",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "usman.898k@gmail.com",
+          "mode": "list",
+          "cachedResultName": "usman.898k@gmail.com"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        -736
+      ],
+      "id": "fbf7aae8-c23d-4724-92c4-838794da004e",
+      "name": "Create an event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "uW1eFW2bsNNyoAHM",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a resume parser.\n\nCandidate Info:\nSkills: {{ $('Google Sheets Trigger').item.json['Skills '] }}\nPosition: {{ $('Google Sheets Trigger').item.json['Position Applied For'] }}\n\nExtract:\n- Skills\n- Experience\n- Education\nReturn the results in JSON format.",
+        "options": {
+          "systemMessage": "=You are a resume parser.\n\nCandidate Info:\nSkills: {{ $('Google Sheets Trigger').item.json['Skills '] }}\nPosition: {{ $('Google Sheets Trigger').item.json['Position Applied For'] }}\n\nExtract:\n- Skills\n- Experience\n- Education\nReturn the results in JSON format."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -944,
+        -512
+      ],
+      "id": "8420eb3e-9db1-426f-9491-d946d9a01704",
+      "name": "Resume Parser AI Agent",
+      "executeOnce": false,
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI recruiter scoring a candidate for the position: {{ $('Google Sheets Trigger').item.json['Position Applied For'] }}\n\nCandidate Information:\nSkills: {{ $('Google Sheets Trigger').item.json['Skills '] }}\n\nScore this candidate from 1-100 using this weighted criteria:\n- Technical Skills relevance to the position (50 points) — this is the MOST important factor\n- Experience level indicated (25 points)\n- Education/qualifications (15 points)\n- Overall fit and clarity of application (10 points)\n\nScoring guidance:\n- Be balanced and fair — don't be overly strict or overly lenient\n- A candidate with strong, directly relevant technical skills should score 70+ even with limited experience\n- A candidate with no relevant skills should score below 40\n- Give partial credit for related/transferable skills\n\nRespond in this EXACT format, nothing else:\nScore: [number]\nReason: [2-3 sentence explanation focusing on technical skills match]",
+        "options": {
+          "systemMessage": "=You are an AI recruiter scoring a candidate for the position: {{ $('Google Sheets Trigger').item.json['Position Applied For'] }}\n\nCandidate Information:\nSkills: {{ $('Google Sheets Trigger').item.json['Skills '] }}\n\nScore this candidate from 1-100 using this weighted criteria:\n- Technical Skills relevance to the position (50 points) — this is the MOST important factor\n- Experience level indicated (25 points)\n- Education/qualifications (15 points)\n- Overall fit and clarity of application (10 points)\n\nScoring guidance:\n- Be balanced and fair — don't be overly strict or overly lenient\n- A candidate with strong, directly relevant technical skills should score 70+ even with limited experience\n- A candidate with no relevant skills should score below 40\n- Give partial credit for related/transferable skills\n\nRespond in this EXACT format, nothing else:\nScore: [number]\nReason: [2-3 sentence explanation focusing on technical skills match]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -608,
+        -512
+      ],
+      "id": "d256fd0c-88d8-44d6-97dc-53ad9a13c584",
+      "name": "Candidate Scoring Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "notesInFlow": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Write a professional recruiter summary in 3 sentences.\n\nMention:\n- Candidate strengths\n- Recommended action",
+        "options": {
+          "systemMessage": "Write a professional recruiter summary in 3 sentences.\n\nMention:\n- Candidate strengths\n- Recommended action"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -96,
+        -736
+      ],
+      "id": "7f912b7b-be54-4c46-b25b-f66ce6323066",
+      "name": "Recruiter Summary Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Sheets Trigger').item.json['Email Address'] }}",
+        "subject": "Application Update — Thank You for Applying",
+        "message": "=Dear {{ $('Google Sheets Trigger').item.json['Email Address'] }}},  Thank you for taking the time to apply and go through  our evaluation process.  After careful consideration, we regret to inform you  that we will not be moving forward with your application  at this time.  We appreciate your interest and encourage you to apply  for future openings.  Best regards, HR Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        -448
+      ],
+      "id": "13d7c653-17c7-4c79-9b78-de5e34b17870",
+      "name": "Message to rejected candidates",
+      "webhookId": "4d11d9c3-b828-4ada-9581-e73d7c99903f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "izWA8TTVSGIPcAge",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1HaEh-WZDW_HkRoAr0BP5FgmdEmhpqjj06M4I3anssSg",
+          "mode": "list",
+          "cachedResultName": "Google sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HaEh-WZDW_HkRoAr0BP5FgmdEmhpqjj06M4I3anssSg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 21988219,
+          "mode": "list",
+          "cachedResultName": "Failed Applications",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HaEh-WZDW_HkRoAr0BP5FgmdEmhpqjj06M4I3anssSg/edit#gid=21988219"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name ",
+              "displayName": "Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error",
+              "displayName": "Error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Time ",
+              "displayName": "Time ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -432,
+        -256
+      ],
+      "id": "0a0ac392-6597-4351-8876-4756ff567b96",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SRZKpjqqobUjDe6g",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "usman.898k@gmail.com",
+        "subject": "⚠️ AI Failed — Manual Review Needed",
+        "message": "=Hi Usman,  Your AI Recruitment Workflow failed.  Candidate Details: Name: {{ $('Google Sheets Trigger').item.json.Name }} Email: {{ $('Google Sheets Trigger').item.json.Email }}  Error: {{ $json.error.message }} Time: {{ $now }}  Candidate saved to Failed Applications  Sheet for manual review.  Your n8n Workflow",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -256,
+        -256
+      ],
+      "id": "b1cebf7e-b92c-432c-9757-7461d885d00c",
+      "name": "Send a message",
+      "webhookId": "fb11974b-12af-4e53-8383-418c38c8db55",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "izWA8TTVSGIPcAge",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1120,
+        -512
+      ],
+      "id": "c77c64f9-21ef-43a3-a3af-e5c683a0e3ce",
+      "name": "Wait",
+      "webhookId": "6d52493e-7f24-4f49-ac39-f790c6dbb971"
+    },
+    {
+      "parameters": {
+        "sendTo": "usman.898k@gmail.com",
+        "subject": "=✅ New Qualified Candidate — {{ $('Google Sheets Trigger').item.json['Full Name '] }}",
+        "message": "=Hi Usman,\n\nA new candidate has qualified! 🎉\n\n<br><br>\n<b>Candidate Details:</b><br>\n<b>Name:</b> {{ $('Google Sheets Trigger').item.json['Full Name '] }}<br>\n<b>Email:</b> {{ $('Google Sheets Trigger').item.json['Email Address'] }}<br>\n<b>Phone:</b> {{ $('Google Sheets Trigger').item.json['Phone number '] }}<br>\n<b>Position:</b> {{ $('Google Sheets Trigger').item.json['Position Applied For'] }}<br>\n<b>Skills:</b> {{ $('Google Sheets Trigger').item.json['Skills '] }}<br>\n<b>LinkedIn:</b> {{ $('Google Sheets Trigger').item.json['LinkedIn Profile URL'] }}\n\n<br><br>\n<b>Recruiter Summary:</b><br>\n{{ $('Recruiter Summary Agent').item.json.output }}\n\n<br><br>\n✅ Interview scheduled on Google Calendar<br>\n✅ Congratulations email sent to candidate\n\n<br><br>\nYour n8n Recruitment Workflow",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        -480
+      ],
+      "id": "d93764ca-eb9e-4602-ba34-756011cc9472",
+      "name": "Recruiter Notification",
+      "webhookId": "173606b7-6fe9-46d7-8669-70ab6fc96e45",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "izWA8TTVSGIPcAge",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Sheets Trigger').item.json['Email Address'] }}",
+        "subject": "Congratulations! You've Been Selected for an Interview",
+        "message": "=Dear {{ $('Google Sheets Trigger').item.json['Email Address'] }},  Congratulations! 🎉 After reviewing your application,  we are pleased to inform you that you have been  shortlisted for an interview.  Your evaluation score reflects strong potential, and  we look forward to speaking with you.  📅 Interview Details: Date & Time: Check your Google Calendar invite sent  to this email. Format: Online / In-Person  Please confirm your availability by replying to  this email.  Best regards, HR Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        176,
+        -480
+      ],
+      "id": "6ebc0976-268a-4c34-9a52-5351df576f77",
+      "name": "Qualified Candidate acceptance message",
+      "webhookId": "c6013a6e-f837-4ef6-94b8-0ae3f3141fa1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "izWA8TTVSGIPcAge",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Resume Parser AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Candidate Scoring Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Recruiter Summary Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Recruiter Summary Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message to rejected candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resume Parser AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Candidate Scoring Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Candidate Scoring Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recruiter Summary Agent": {
+      "main": [
+        [
+          {
+            "node": "Create an event",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Qualified Candidate acceptance message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Resume Parser AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualified Candidate acceptance message": {
+      "main": [
+        [
+          {
+            "node": "Recruiter Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "09990f71-399c-417d-87ae-c7268877a248",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7b63c68b5c81bdd48492f844e8f2e3bfb55422f857d93baf62b1373271a5ed61"
+  },
+  "nodeGroups": [],
+  "id": "yLFmlpCAXp9k1OHL",
+  "tags": []
+}
